@@ -1,6 +1,6 @@
 // Case Simulator — Главное меню + синхронизация с BluePay
 const BLUEPAY_SYNC_KEY = 'bluepay_game_sync_v1';
-const BLUEPAY_URL = 'https://nerf5267-hub.github.io/Dontsber/';
+const BLUEPAY_URL = '../Dontsber/';
 const GAME_SAVE_KEY = 'case_sim_profile_v1';
 
 function loadGameData() {
@@ -96,11 +96,10 @@ function renderLobby() {
   const bpLvl = gameState.battlePassLevel || 0;
 
   return `
-    <!-- Левая колонка -->
     <section class="left-col">
       <div class="profile-header">
         <div class="avatar-frame">
-          <img src="./avatar.png" alt="Avatar" onerror="this.onerror=null;this.src='${CAT_SVG}';" />
+          <img src="./avatar.png" alt="" onerror="this.onerror=null;this.src='${CAT_SVG}';" />
         </div>
         <div class="profile-info">
           <div class="player-id">ID ${gameState.id}</div>
@@ -108,7 +107,6 @@ function renderLobby() {
         </div>
       </div>
 
-      <!-- Обнулённый уровень -->
       <div class="level-bar-box">
         <div class="level-shield">${gameState.level}</div>
         <div class="xp-wrapper">
@@ -122,7 +120,6 @@ function renderLobby() {
         </div>
       </div>
 
-      <!-- Обнулённое звание (Соревновательный) -->
       <div class="rank-card">
         <div class="rank-emblem">?</div>
         <div class="rank-text">
@@ -131,7 +128,6 @@ function renderLobby() {
         </div>
       </div>
 
-      <!-- Обнулённое звание (Напарники) -->
       <div class="rank-card">
         <div class="rank-emblem">?</div>
         <div class="rank-text">
@@ -140,7 +136,6 @@ function renderLobby() {
         </div>
       </div>
 
-      <!-- Нижние баннеры -->
       <div class="bottom-banners">
         <div class="mini-banner starter" id="btn-starter-pass">
           <div class="mini-banner-title">STARTER<br>PASS</div>
@@ -152,7 +147,6 @@ function renderLobby() {
       </div>
     </section>
 
-    <!-- Правая колонка -->
     <section class="right-col">
       <div class="top-currency-bar">
         <div class="currency-pill">
@@ -203,7 +197,7 @@ function renderLobby() {
                 <div class="reward-icon">📦</div>
               </div>
             </div>
-            <div class="event-footer-title" style="margin-top:4px">PARANOIA PASS</div>
+            <div class="event-footer-title" style="margin-top:3px">PARANOIA PASS</div>
           </div>
         </div>
       </div>
