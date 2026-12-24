@@ -23,7 +23,6 @@ function loadGameData() {
       profile = { ...profile, ...JSON.parse(saved) };
     }
 
-    // Проверяем донат из BluePay
     const bankSync = localStorage.getItem(BLUEPAY_SYNC_KEY);
     if (bankSync) {
       const bankData = JSON.parse(bankSync);
@@ -74,7 +73,6 @@ function showToast(text) {
   showToast._timer = setTimeout(() => $toast.classList.remove('show'), 2200);
 }
 
-// Автообновление голды и БП, если игрок вернулся из BluePay
 window.addEventListener('storage', (e) => {
   if (e.key === BLUEPAY_SYNC_KEY) {
     gameState = loadGameData();
@@ -93,15 +91,17 @@ function formatNum(n) {
   return Math.round(n).toLocaleString('ru-RU');
 }
 
+const FALLBACK_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%231c2833'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle'%3E%F0%9F%90%B1%3C/text%3E%3C/svg%3E";
+
 function renderLobby() {
   const bpLvl = gameState.battlePassLevel || 0;
 
   return `
-    <!-- Левая колонка: Профиль, обнулённый ранг и звания -->
+    <!-- Левая колонка -->
     <section class="left-col">
       <div class="profile-header">
         <div class="avatar-frame">
-          <img src="./avatar.png" alt="Avatar" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%231c2833%22/><text x=%2250%22 y=%2264%22 font-size=%2252%22 text-anchor=%22middle%22>🐱</text></svg>'" />
+          <img src="./avatar.png" alt="" onerror="this.onerror=null;this.src='${FALLBACK_AVATAR}';" />
         </div>
         <div class="profile-info">
           <div class="player-id">ID ${gameState.id}</div>
@@ -153,7 +153,7 @@ function renderLobby() {
       </div>
     </section>
 
-    <!-- Правая колонка: Голда, PARANOIA SPIN, PARANOIA PASS -->
+    <!-- Правая колонка -->
     <section class="right-col">
       <div class="top-currency-bar">
         <div class="currency-pill">
@@ -164,13 +164,11 @@ function renderLobby() {
       </div>
 
       <div class="events-grid">
-        <!-- Карточка рулетки PARANOIA SPIN -->
         <div class="event-card spin-card" id="btn-paranoia-spin">
           <div class="spin-art">🥷</div>
           <div class="event-footer-title">PARANOIA SPIN</div>
         </div>
 
-        <!-- Карточка пропуска PARANOIA PASS -->
         <div class="event-card pass-card" id="btn-paranoia-pass">
           <div>
             <div class="paranoia-logo">PARANOIA</div>
@@ -206,7 +204,7 @@ function renderLobby() {
                 <div class="reward-icon">📦</div>
               </div>
             </div>
-            <div class="event-footer-title" style="margin-top:8px">PARANOIA PASS</div>
+            <div class="event-footer-title" style="margin-top:6px">PARANOIA PASS</div>
           </div>
         </div>
       </div>
