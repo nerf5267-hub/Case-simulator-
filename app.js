@@ -1,7 +1,37 @@
-// Case Simulator v8 — Кейсы, Рулетка за 1 спин, Инвентарь + возврат в ../Dontsber/
+// Case Simulator v10 — Игровое поле Спина (18 клеток с перескакиванием подсветки) + Инвентарь + BluePay
 const BLUEPAY_SYNC_KEY = 'bluepay_game_sync_v1';
 const BLUEPAY_URL = '../Dontsber/';
 const GAME_SAVE_KEY = 'case_sim_profile_v1';
+
+const RARITY_COLORS = {
+  common: '#8a9ba8',
+  uncommon: '#5dade2',
+  rare: '#2e86c1',
+  epic: '#8e44ad',
+  legendary: '#e84393',
+  arcane: '#e74c3c',
+};
+
+const SPIN_BOARD_TILES = [
+  { num: 1, name: 'Graffiti | Neon Girl', icon: '🎨', rarity: 'rare', price: 180 },
+  { num: 2, name: 'Furious Box', icon: '🧰', rarity: 'uncommon', price: 90 },
+  { num: 3, name: '9 Years Blue Box', icon: '🟦', rarity: 'rare', price: 220 },
+  { num: 4, name: 'Sticker | Cyber Dragon', icon: '🐉', rarity: 'epic', price: 420 },
+  { num: 5, name: 'Origin Case', icon: '💼', rarity: 'epic', price: 350 },
+  { num: 6, name: '9 Years Gold Box', icon: '🟧', rarity: 'legendary', price: 850 },
+  { num: 7, name: 'Graffiti | Street Skull', icon: '💀', rarity: 'uncommon', price: 110 },
+  { num: 8, name: 'Dynasty Case', icon: '📦', rarity: 'epic', price: 480 },
+  { num: 9, name: 'Agent | FIO Operative', icon: '🪖', rarity: 'arcane', price: 4200 },
+  { num: 10, name: 'Sticker | Clown Gold', icon: '🤡', rarity: 'legendary', price: 920 },
+  { num: 11, name: 'Rival Box', icon: '🧰', rarity: 'common', price: 75 },
+  { num: 12, name: '9 Years Blue Box', icon: '🟦', rarity: 'rare', price: 220 },
+  { num: 13, name: 'Charm | Golden King', icon: '👑', rarity: 'legendary', price: 1150 },
+  { num: 14, name: 'Valor Case', icon: '💼', rarity: 'epic', price: 390 },
+  { num: 15, name: '9 Years Gold Box', icon: '🟧', rarity: 'legendary', price: 850 },
+  { num: 16, name: 'Sticker | Pink Star', icon: '🌟', rarity: 'epic', price: 510 },
+  { num: 17, name: 'Sharp Box', icon: '🧰', rarity: 'common', price: 80 },
+  { num: 18, name: 'Agent | Red Mask', icon: '🥷', rarity: 'arcane', price: 4600 },
+];
 
 function loadGameData() {
   let profile = {
@@ -13,6 +43,7 @@ function loadGameData() {
     gold: 0,
     spins: 0,
     battlePassLevel: 0,
+    boardPos: 0,
     inventory: [],
   };
 
@@ -60,8 +91,8 @@ let gameState = loadGameData();
 saveGameData();
 
 let currentTab = 'home';
-let activeCaseId = null;
-let isSpinning = false;
+let isRolling = false;
+let lastDiceValue = '🎲';
 
 const $main = document.getElementById('main-area');
 const $toast = document.getElementById('toast');
@@ -74,14 +105,14 @@ function showToast(text) {
 }
 
 window.addEventListener('storage', (e) => {
-  if (e.key === BLUEPAY_SYNC_KEY && !isSpinning) {
+  if (e.key === BLUEPAY_SYNC_KEY && !isRolling) {
     gameState = loadGameData();
     render();
   }
 });
 
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && !isSpinning) {
+  if (!document.hidden && !isRolling) {
     gameState = loadGameData();
     render();
   }
@@ -91,36 +122,23 @@ function formatNum(n) {
   return Math.round(n).toLocaleString('ru-RU');
 }
 
-function playTick() {
+function playStepBeep(pitch = 480) {
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(520, ctx.currentTime);
-    gain.gain.setValueAtTime(0.05, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(pitch, ctx.currentTime);
+    gain.gain.setValueAtTime(0.06, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start();
-    osc.stop(ctx.currentTime + 0.04);
-  } catch {}
+    osc.stop(ctx.currentTime + 0.06);
+  } catch (e) {}
 }
 
-function rollDrop(itemsPool) {
-  const weighted = itemsPool.map((item) => ({
-    item,
-    weight: RARITIES[item.rarity]?.chance || 10,
-  }));
-  const totalWeight = weighted.reduce((sum, w) => sum + w.weight, 0);
-  let r = Math.random() * totalWeight;
-  for (const w of weighted) {
-    if (r < w.weight) return w.item;
-    r -= w.weight;
-  }
-  return itemsPool[0];
-}
-
+// ---------- Главное Лобби ----------
 function renderLobby() {
   const bpLvl = gameState.battlePassLevel || 0;
   const spinsCount = gameState.spins || 0;
@@ -128,7 +146,7 @@ function renderLobby() {
   return `
     <section class="left-col">
       <div class="profile-header">
-        <div class="avatar-frame" id="avatar-box">
+        <div class="avatar-frame">
           <svg viewBox="0 0 100 100">
             <rect width="100" height="100" fill="#1b2631"/>
             <circle cx="50" cy="60" r="28" fill="#111"/>
@@ -190,7 +208,7 @@ function renderLobby() {
     <section class="right-col">
       <div class="top-currency-bar">
         <div class="currency-pill">
-          <span>🎡 ${spinsCount}</span>
+          <span>🎲 ${spinsCount}</span>
           <a class="add-gold-btn" href="${BLUEPAY_URL}" title="Купить спины в BluePay">+</a>
         </div>
         <div class="currency-pill">
@@ -254,221 +272,199 @@ function renderLobby() {
   `;
 }
 
-function renderShop() {
+// ---------- Игровое поле PARANOIA SPIN (18 клеток по кругу) ----------
+function renderSpinBoard() {
+  const spinsCount = gameState.spins || 0;
+  const activePos = gameState.boardPos || 0;
+
+  const positions = [
+    { row: '1', col: '1' },
+    { row: '1', col: '2' },
+    { row: '1', col: '3' },
+    { row: '1', col: '4' },
+    { row: '1', col: '5' },
+    { row: '1', col: '6' },
+    { row: '1', col: '7' },
+    { row: '1', col: '8 / 10' },
+    { row: '2 / 4', col: '9' },
+    { row: '3', col: '8' },
+    { row: '3', col: '7' },
+    { row: '3', col: '6' },
+    { row: '3', col: '5' },
+    { row: '3', col: '4' },
+    { row: '3', col: '3' },
+    { row: '3', col: '2' },
+    { row: '3', col: '1' },
+    { row: '2', col: '1' },
+  ];
+
   return `
-    <div class="sub-screen">
-      <div class="sub-header">
-        <button class="btn-small" id="shop-back">‹ В меню</button>
-        <div class="sub-title">Магазин кейсов</div>
-        <div class="currency-pill">
-          <span class="gold-icon">🪙</span>
-          <span>${formatNum(gameState.gold)} G</span>
-          <a class="add-gold-btn" href="${BLUEPAY_URL}">+</a>
+    <div class="board-screen">
+      <div class="board-topbar">
+        <div class="board-tabs">
+          <div class="board-tab active">ИГРОВОЕ ПОЛЕ</div>
+          <div class="board-tab" id="board-contracts-tab">КОНТРАКТЫ</div>
+        </div>
+
+        <div class="board-top-right">
+          <div class="spin-token-pill">
+            <span>🎲</span>
+            <span id="board-spins-val">${spinsCount}</span>
+            <a class="spin-token-plus" href="${BLUEPAY_URL}" title="Купить спины в BluePay">+</a>
+          </div>
+          <button class="board-close-btn" id="board-close" title="Закрыть">✕</button>
         </div>
       </div>
 
-      <div class="cases-grid">
-        ${CASES_DATA.map((c) => `
-          <div class="case-box" data-case="${c.id}" style="border-top: 3px solid ${c.color}">
-            <div class="case-icon">${c.icon}</div>
-            <div class="case-name">${c.name}</div>
-            <div class="case-price">${c.price} G</div>
-          </div>
-        `).join('')}
+      <div class="monopoly-grid" style="grid-template-columns: repeat(9, 1fr);">
+        ${SPIN_BOARD_TILES.map((tile, idx) => {
+          const pos = positions[idx];
+          const color = RARITY_COLORS[tile.rarity] || '#8a9ba8';
+          const isActive = idx === activePos;
+          const isTall = idx === 8 || idx === 17;
+          return `
+            <div class="tile ${isTall ? 'tile-tall' : ''} ${isActive ? 'active-step' : ''}"
+                 data-tile-idx="${idx}"
+                 style="grid-row:${pos.row}; grid-column:${pos.col};">
+              <div class="tile-rarity-bar" style="background:${color}"></div>
+              <div class="tile-icon">${tile.icon}</div>
+              <div class="tile-label">${tile.name}</div>
+              <div class="tile-num">${tile.num}</div>
+            </div>
+          `;
+        }).join('')}
+
+        <div class="board-center" style="grid-column: 2 / 9; grid-row: 2 / 3;">
+          <div class="dice-cube" id="dice-cube">${lastDiceValue}</div>
+        </div>
+      </div>
+
+      <div class="board-bottom">
+        <div style="width:110px"></div>
+        <div class="board-disclaimer">
+          Пожалуйста, обратите внимание: Это приложение — симулятор, который имитирует процесс открытия кейсов и другие игровые механики. Приложение предназначено исключительно только для развлечения!
+        </div>
+        <button class="roll-dice-btn" id="btn-roll-dice" ${isRolling ? 'disabled' : ''}>
+          <span>БРОСИТЬ КУБИК</span>
+          <span>🎲</span>
+        </button>
       </div>
     </div>
   `;
 }
 
-function renderRoulette(mode, caseObj) {
-  const isSpinMode = mode === 'spin';
-  const title = isSpinMode ? 'PARANOIA SPIN (1 СПИН)' : caseObj.name;
-  const pool = isSpinMode ? PARANOIA_SPIN_ITEMS : caseObj.items;
-  const costText = isSpinMode
-    ? `Крутить за 1 спин (у тебя: ${gameState.spins || 0})`
-    : `Открыть за ${caseObj.price} G`;
+// Бросок кубика и перескакивание подсветки с клетки на клетку
+function rollMonopolyDice() {
+  if (isRolling) return;
 
-  return `
-    <div class="sub-screen">
-      <div class="sub-header">
-        <button class="btn-small" id="roul-back">‹ Назад</button>
-        <div class="sub-title">${title}</div>
-        <div style="display:flex;gap:6px">
-          <div class="currency-pill"><span>🎡 ${gameState.spins || 0}</span><a class="add-gold-btn" href="${BLUEPAY_URL}">+</a></div>
-          <div class="currency-pill"><span class="gold-icon">🪙</span><span>${formatNum(gameState.gold)} G</span><a class="add-gold-btn" href="${BLUEPAY_URL}">+</a></div>
-        </div>
-      </div>
-
-      <div class="roulette-wrap">
-        <div class="roulette-viewport">
-          <div class="roulette-pointer"></div>
-          <div class="roulette-track" id="roul-track">
-            ${Array.from({ length: 12 }).map((_, i) => {
-              const it = pool[i % pool.length];
-              const col = RARITIES[it.rarity]?.color || '#8a9ba8';
-              return `
-                <div class="spin-item" style="border-bottom-color:${col}">
-                  <div class="spin-item-icon">${it.icon}</div>
-                  <div class="spin-item-name">${it.name}</div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-
-        <div class="roulette-actions">
-          <button class="btn-small btn-orange" style="padding:7px 22px;font-size:12px" id="btn-start-spin">
-            ${costText}
-          </button>
-        </div>
-
-        <div>
-          <div style="font-size:9px;color:#8a9ba8;margin-bottom:3px">Возможный дроп:</div>
-          <div class="case-contents-strip">
-            ${pool.map((it) => {
-              const col = RARITIES[it.rarity]?.color || '#8a9ba8';
-              return `
-                <div class="mini-drop-card" style="border-bottom-color:${col}">
-                  <div style="font-size:16px">${it.icon}</div>
-                  <div style="font-weight:700;margin-top:2px">${it.name}</div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-      </div>
-    </div>
-  `;
-}
-
-function startRoll(mode, caseObj) {
-  if (isSpinning) return;
-  const isSpinMode = mode === 'spin';
-
-  if (isSpinMode) {
-    if ((gameState.spins || 0) < 1) {
-      showToast('Нет спинов! Купи их в BluePay (+)');
-      return;
-    }
-    gameState.spins -= 1;
-  } else {
-    if (gameState.gold < caseObj.price) {
-      showToast('Не хватает голды! Пополни в BluePay (+)');
-      return;
-    }
-    gameState.gold -= caseObj.price;
+  if ((gameState.spins || 0) < 1) {
+    showToast('Нет спинов! Нажми + сверху и купи в BluePay');
+    return;
   }
 
+  gameState.spins -= 1;
   saveGameData();
-  isSpinning = true;
 
-  const pool = isSpinMode ? PARANOIA_SPIN_ITEMS : caseObj.items;
-  const winIndex = 34;
-  const totalItems = 42;
-  const wonItem = rollDrop(pool);
+  const spinsEl = document.getElementById('board-spins-val');
+  if (spinsEl) spinsEl.textContent = gameState.spins;
 
-  const track = document.getElementById('roul-track');
-  track.style.transition = 'none';
-  track.style.transform = 'translateX(0px)';
+  isRolling = true;
+  const rollBtn = document.getElementById('btn-roll-dice');
+  if (rollBtn) rollBtn.disabled = true;
 
-  const strip = [];
-  for (let i = 0; i < totalItems; i++) {
-    strip.push(i === winIndex ? wonItem : pool[Math.floor(Math.random() * pool.length)]);
+  const diceEl = document.getElementById('dice-cube');
+  if (diceEl) {
+    diceEl.classList.add('rolling');
+    diceEl.textContent = '?';
   }
 
-  track.innerHTML = strip.map((it) => {
-    const col = RARITIES[it.rarity]?.color || '#8a9ba8';
-    return `
-      <div class="spin-item" style="border-bottom-color:${col}">
-        <div class="spin-item-icon">${it.icon}</div>
-        <div class="spin-item-name">${it.name}</div>
-      </div>
-    `;
-  }).join('');
-
-  const itemStep = 88;
-  const randomOffset = Math.floor(Math.random() * 44) - 22;
-  const targetX = -(winIndex * itemStep + 41 + randomOffset);
-
-  let ticks = 0;
-  const tickInterval = setInterval(() => {
-    ticks++;
-    playTick();
-    if (ticks > 22) clearInterval(tickInterval);
-  }, 160);
-
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      track.style.transition = 'transform 4s cubic-bezier(0.12, 0.85, 0.22, 1)';
-      track.style.transform = `translateX(${targetX}px)`;
-    });
-  });
+  const steps = Math.floor(Math.random() * 6) + 1;
 
   setTimeout(() => {
-    clearInterval(tickInterval);
-    isSpinning = false;
+    if (diceEl) {
+      diceEl.classList.remove('rolling');
+      diceEl.textContent = steps;
+      lastDiceValue = steps;
+    }
 
-    if (wonItem.isGold) {
-      gameState.gold += wonItem.price;
-    } else {
-      gameState.inventory.unshift({
-        uid: Date.now() + Math.random(),
-        name: wonItem.name,
-        icon: wonItem.icon,
-        rarity: wonItem.rarity,
-        price: wonItem.price,
+    let currentStep = 0;
+
+    const stepTimer = setInterval(() => {
+      currentStep++;
+      gameState.boardPos = (gameState.boardPos + 1) % SPIN_BOARD_TILES.length;
+
+      document.querySelectorAll('.tile').forEach((el) => {
+        el.classList.toggle('active-step', Number(el.dataset.tileIdx) === gameState.boardPos);
       });
-    }
 
-    gameState.xp += 25;
-    if (gameState.xp >= gameState.maxXp) {
-      gameState.level += 1;
-      gameState.xp -= gameState.maxXp;
-      gameState.maxXp = Math.round(gameState.maxXp * 1.2);
-    }
+      playStepBeep(420 + currentStep * 45);
 
-    saveGameData();
-    showWinModal(wonItem);
-    render();
-  }, 4150);
+      if (currentStep >= steps) {
+        clearInterval(stepTimer);
+
+        const wonTile = SPIN_BOARD_TILES[gameState.boardPos];
+
+        gameState.inventory.unshift({
+          uid: Date.now() + Math.random(),
+          name: wonTile.name,
+          icon: wonTile.icon,
+          rarity: wonTile.rarity,
+          price: wonTile.price,
+        });
+
+        gameState.xp += 30;
+        if (gameState.xp >= gameState.maxXp) {
+          gameState.level += 1;
+          gameState.xp -= gameState.maxXp;
+          gameState.maxXp = Math.round(gameState.maxXp * 1.2);
+        }
+
+        saveGameData();
+        document.getElementById('inv-count').textContent = gameState.inventory.length;
+
+        setTimeout(() => {
+          isRolling = false;
+          if (rollBtn) rollBtn.disabled = false;
+          showWinModal(wonTile);
+        }, 350);
+      }
+    }, 240);
+  }, 550);
 }
 
 function showWinModal(item) {
-  const rar = RARITIES[item.rarity] || { name: 'Common', color: '#8a9ba8' };
+  const color = RARITY_COLORS[item.rarity] || '#8a9ba8';
   const modal = document.createElement('div');
   modal.className = 'win-modal';
   modal.innerHTML = `
-    <div class="win-box" style="border-color:${rar.color}">
-      <div style="font-size:10px;color:#8a9ba8;text-transform:uppercase">Выпал предмет!</div>
+    <div class="win-box" style="border-color:${color}">
+      <div style="font-size:10px;color:#8a9ba8;text-transform:uppercase">Предмет отправлен в инвентарь!</div>
       <div class="win-icon">${item.icon}</div>
       <div class="win-title">${item.name}</div>
-      <div class="win-rarity" style="color:${rar.color}">${rar.name}</div>
+      <div class="win-rarity" style="color:${color}">${item.rarity.toUpperCase()}</div>
       <div class="win-btns">
-        ${!item.isGold ? `<button class="btn-small" id="win-sell">Продать за ${item.price} G</button>` : ''}
-        <button class="btn-small btn-orange" id="win-keep">Забрать</button>
+        <button class="btn-small" id="win-sell">Продать за ${item.price} G</button>
+        <button class="btn-small btn-orange" id="win-keep">В инвентарь</button>
       </div>
     </div>
   `;
   document.body.appendChild(modal);
 
-  const sellBtn = modal.querySelector('#win-sell');
-  if (sellBtn) {
-    sellBtn.onclick = () => {
-      gameState.inventory.shift();
-      gameState.gold += item.price;
-      saveGameData();
-      modal.remove();
-      showToast(`Продано за +${item.price} G`);
-      render();
-    };
-  }
+  modal.querySelector('#win-sell').onclick = () => {
+    gameState.inventory.shift();
+    gameState.gold += item.price;
+    saveGameData();
+    document.getElementById('inv-count').textContent = gameState.inventory.length;
+    modal.remove();
+    showToast(`Продано за +${item.price} G`);
+  };
 
   modal.querySelector('#win-keep').onclick = () => {
     modal.remove();
-    render();
   };
 }
 
+// ---------- Инвентарь ----------
 function renderInventory() {
   return `
     <div class="sub-screen">
@@ -482,19 +478,22 @@ function renderInventory() {
       </div>
 
       ${gameState.inventory.length === 0
-        ? `<div class="placeholder-screen" style="flex:1"><p style="color:#8a9ba8;font-size:13px">Инвентарь пуст. Открой кейс в магазине!</p><button class="btn-back-lobby" id="go-shop-btn">В магазин кейсов</button></div>`
+        ? `<div class="placeholder-screen" style="flex:1">
+             <p style="color:#8a9ba8;font-size:13px">Инвентарь пуст. Брось кубик в PARANOIA SPIN!</p>
+             <button class="btn-back-lobby" id="go-spin-btn">Открыть PARANOIA SPIN</button>
+           </div>`
         : `<div class="inv-grid">
-            ${gameState.inventory.map((it, idx) => {
-              const col = RARITIES[it.rarity]?.color || '#8a9ba8';
-              return `
-                <div class="inv-card" style="border-bottom-color:${col}">
-                  <div style="font-size:26px">${it.icon}</div>
-                  <div style="font-size:8.5px;font-weight:700;line-height:1.1">${it.name}</div>
-                  <button class="inv-sell-btn" data-sell="${idx}">Продать ${it.price} G</button>
-                </div>
-              `;
-            }).join('')}
-          </div>`
+             ${gameState.inventory.map((it, idx) => {
+               const col = RARITY_COLORS[it.rarity] || '#8a9ba8';
+               return `
+                 <div class="inv-card" style="border-bottom-color:${col}">
+                   <div style="font-size:26px">${it.icon}</div>
+                   <div style="font-size:8.5px;font-weight:700;line-height:1.1">${it.name}</div>
+                   <button class="inv-sell-btn" data-sell="${idx}">Продать ${it.price} G</button>
+                 </div>
+               `;
+             }).join('')}
+           </div>`
       }
     </div>
   `;
@@ -510,6 +509,7 @@ function renderPlaceholder(title) {
   `;
 }
 
+// ---------- Главный рендер ----------
 function render() {
   document.getElementById('inv-count').textContent = gameState.inventory.length;
 
@@ -530,47 +530,36 @@ function render() {
     return;
   }
 
-  if (currentTab === 'shop') {
-    $main.innerHTML = renderShop();
-    document.getElementById('shop-back').onclick = () => { currentTab = 'home'; render(); };
-    document.querySelectorAll('[data-case]').forEach((el) => {
-      el.onclick = () => {
-        activeCaseId = el.dataset.case;
-        currentTab = 'open_case';
-        render();
-      };
-    });
-    return;
-  }
-
-  if (currentTab === 'open_case') {
-    const caseObj = CASES_DATA.find((c) => c.id === activeCaseId) || CASES_DATA[0];
-    $main.innerHTML = renderRoulette('case', caseObj);
-    document.getElementById('roul-back').onclick = () => {
-      if (isSpinning) return;
-      currentTab = 'shop';
-      render();
-    };
-    document.getElementById('btn-start-spin').onclick = () => startRoll('case', caseObj);
-    return;
-  }
-
   if (currentTab === 'paranoia_spin') {
-    $main.innerHTML = renderRoulette('spin', null);
-    document.getElementById('roul-back').onclick = () => {
-      if (isSpinning) return;
+    $main.innerHTML = renderSpinBoard();
+
+    document.getElementById('board-close').onclick = () => {
+      if (isRolling) return;
       currentTab = 'home';
       render();
     };
-    document.getElementById('btn-start-spin').onclick = () => startRoll('spin', null);
+
+    document.getElementById('board-contracts-tab').onclick = () => {
+      showToast('Контракты скоро подключим!');
+    };
+
+    document.getElementById('btn-roll-dice').onclick = () => rollMonopolyDice();
     return;
   }
 
   if (currentTab === 'inventory') {
     $main.innerHTML = renderInventory();
-    document.getElementById('inv-back').onclick = () => { currentTab = 'home'; render(); };
-    const goShop = document.getElementById('go-shop-btn');
-    if (goShop) goShop.onclick = () => { currentTab = 'shop'; render(); };
+    document.getElementById('inv-back').onclick = () => {
+      currentTab = 'home';
+      render();
+    };
+    const goSpin = document.getElementById('go-spin-btn');
+    if (goSpin) {
+      goSpin.onclick = () => {
+        currentTab = 'paranoia_spin';
+        render();
+      };
+    }
 
     document.querySelectorAll('[data-sell]').forEach((btn) => {
       btn.onclick = () => {
@@ -588,6 +577,7 @@ function render() {
   }
 
   const names = {
+    shop: 'Магазин кейсов',
     coins: 'Магазин валюты',
     clans: 'Задания и кланы',
     settings: 'Настройки игры',
@@ -601,7 +591,7 @@ function render() {
 
 document.querySelectorAll('.nav-btn').forEach((btn) => {
   btn.onclick = () => {
-    if (isSpinning) return;
+    if (isRolling) return;
     currentTab = btn.dataset.tab;
     render();
   };
