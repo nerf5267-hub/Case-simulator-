@@ -1,9 +1,8 @@
 // Case Simulator — Главное меню + синхронизация с BluePay
 const BLUEPAY_SYNC_KEY = 'bluepay_game_sync_v1';
-const BLUEPAY_URL = 'https://github.io';
+const BLUEPAY_URL = 'https://nerf5267-hub.github.io/Dontsber/';
 const GAME_SAVE_KEY = 'case_sim_profile_v1';
 
-// Загружаем данные игрока и синхронизируем голду / BP с BluePay
 function loadGameData() {
   let profile = {
     id: '127719040',
@@ -91,7 +90,7 @@ function formatNum(n) {
   return Math.round(n).toLocaleString('ru-RU');
 }
 
-const FALLBACK_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%231c2833'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle'%3E%F0%9F%90%B1%3C/text%3E%3C/svg%3E";
+const CAT_SVG = "data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%231b2631'/%3E%3Ccircle cx='50' cy='58' r='28' fill='%23111'/%3E%3Cpolygon points='26,42 32,18 46,35' fill='%23111'/%3E%3Cpolygon points='74,42 68,18 54,35' fill='%23111'/%3E%3Ccircle cx='50' cy='55' r='18' fill='%23f5cba7'/%3E%3Ccircle cx='43' cy='52' r='3' fill='%23111'/%3E%3Ccircle cx='57' cy='52' r='3' fill='%23111'/%3E%3Cpath d='M45 61 Q50 66 55 61' stroke='%23111' stroke-width='2.5' fill='none'/%3E%3Cpath d='M50 84 C36 74 36 66 44 66 C48 66 50 70 50 70 C50 70 52 66 56 66 C64 66 64 74 50 84 Z' fill='%23e74c3c'/%3E%3C/svg%3E";
 
 function renderLobby() {
   const bpLvl = gameState.battlePassLevel || 0;
@@ -101,7 +100,7 @@ function renderLobby() {
     <section class="left-col">
       <div class="profile-header">
         <div class="avatar-frame">
-          <img src="./avatar.png" alt="" onerror="this.onerror=null;this.src='${FALLBACK_AVATAR}';" />
+          <img src="./avatar.png" alt="Avatar" onerror="this.onerror=null;this.src='${CAT_SVG}';" />
         </div>
         <div class="profile-info">
           <div class="player-id">ID ${gameState.id}</div>
@@ -204,7 +203,7 @@ function renderLobby() {
                 <div class="reward-icon">📦</div>
               </div>
             </div>
-            <div class="event-footer-title" style="margin-top:6px">PARANOIA PASS</div>
+            <div class="event-footer-title" style="margin-top:4px">PARANOIA PASS</div>
           </div>
         </div>
       </div>
@@ -220,7 +219,7 @@ function renderPlaceholder(title) {
   return `
     <div class="placeholder-screen">
       <h2>${title}</h2>
-      <p style="color:#8a9ba8;font-size:14px">Этот раздел подключим следующим шагом!</p>
+      <p style="color:#8a9ba8;font-size:13px">Этот раздел подключим следующим шагом!</p>
       <button class="btn-back-lobby" id="back-to-lobby">Вернуться в меню</button>
     </div>
   `;
