@@ -4,7 +4,6 @@
   --panel-border: rgba(255, 255, 255, 0.08);
   --accent-orange: #e67e22;
   --accent-gold: #f5b041;
-  --accent-red: #c0392b;
   --text-main: #eef3f7;
   --text-muted: #8a9ba8;
 }
@@ -19,7 +18,8 @@
 
 html, body {
   width: 100%;
-  height: 100dvh;
+  height: 100%;
+  max-height: 100dvh;
   overflow: hidden;
   background: radial-gradient(circle at 35% 30%, #243542 0%, #11181f 65%, #0b1015 100%);
   color: var(--text-main);
@@ -59,24 +59,23 @@ html, body {
   overflow: hidden;
 }
 
-/* Левая панель навигации */
 .sidebar {
-  width: 46px;
+  width: 44px;
   height: 100%;
   background: linear-gradient(180deg, #1b252e 0%, #121920 100%);
   border-right: 1px solid var(--panel-border);
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 3px 0;
-  gap: 2px;
+  padding: 2px 0;
+  gap: 1px;
   flex-shrink: 0;
 }
 
 .nav-btn {
   position: relative;
-  width: 40px;
-  height: 30px;
+  width: 38px;
+  height: 26px;
   background: transparent;
   border: none;
   border-left: 3px solid transparent;
@@ -88,8 +87,8 @@ html, body {
 }
 
 .nav-btn svg {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   fill: currentColor;
 }
 
@@ -107,7 +106,7 @@ html, body {
   color: #111;
   font-size: 7px;
   font-weight: 800;
-  padding: 0 3px;
+  padding: 0 2px;
   border-radius: 2px;
 }
 
@@ -120,11 +119,10 @@ html, body {
   flex: 1;
 }
 
-/* Основной экран */
 .main-area {
   flex: 1;
   height: 100%;
-  padding: 5px 10px;
+  padding: 4px 10px;
   display: grid;
   grid-template-columns: 35% 1fr;
   gap: 8px;
@@ -136,7 +134,7 @@ html, body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 4px;
+  gap: 3px;
   height: 100%;
   min-height: 0;
 }
@@ -148,12 +146,11 @@ html, body {
 }
 
 .avatar-frame {
-  width: 46px;
-  height: 46px;
-  border-radius: 5px;
+  width: 38px;
+  height: 38px;
+  border-radius: 4px;
   padding: 2px;
   background: linear-gradient(135deg, #7f8c8d, #bdc3c7, #566573);
-  box-shadow: 0 0 8px rgba(241, 196, 15, 0.3);
   flex-shrink: 0;
   overflow: hidden;
 }
@@ -167,30 +164,23 @@ html, body {
   display: block;
 }
 
-.profile-info {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
 .player-id {
-  font-size: 10px;
+  font-size: 9px;
   color: #9cb0bf;
 }
 
 .player-name {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   color: #ffffff;
 }
 
-/* Полоса уровня */
 .level-bar-box {
   display: flex;
   align-items: center;
   gap: 6px;
   background: rgba(12, 18, 24, 0.55);
-  padding: 3px 6px;
+  padding: 2px 6px;
   border-radius: 4px;
   border: 1px solid var(--panel-border);
 }
@@ -200,8 +190,8 @@ html, body {
   border: 1px solid #d49b6a;
   color: #fff;
   font-weight: 700;
-  font-size: 10px;
-  padding: 1px 6px;
+  font-size: 9px;
+  padding: 1px 5px;
   clip-path: polygon(0 0, 100% 0, 100% 75%, 50% 100%, 0 75%);
 }
 
@@ -212,7 +202,7 @@ html, body {
 .xp-top {
   display: flex;
   justify-content: space-between;
-  font-size: 9px;
+  font-size: 8px;
   color: var(--text-muted);
   margin-bottom: 2px;
 }
@@ -231,7 +221,6 @@ html, body {
   background: #f39c12;
 }
 
-/* Блоки званий */
 .rank-card {
   display: flex;
   align-items: center;
@@ -239,22 +228,21 @@ html, body {
   background: rgba(14, 21, 28, 0.65);
   border: 1px solid var(--panel-border);
   border-radius: 4px;
-  padding: 3px 8px;
-  height: 32px;
+  padding: 2px 8px;
+  height: 26px;
 }
 
 .rank-emblem {
-  width: 26px;
-  height: 24px;
+  width: 22px;
+  height: 20px;
   background: linear-gradient(180deg, #5d6d7e, #2c3e50);
   clip-path: polygon(0 0, 100% 0, 100% 72%, 50% 100%, 0 72%);
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 800;
-  font-size: 11px;
+  font-size: 10px;
   color: #d5dbdb;
-  border-top: 2px solid #aeb6bf;
 }
 
 .rank-text {
@@ -262,13 +250,13 @@ html, body {
 }
 
 .rank-title {
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 700;
   color: #dce4eb;
 }
 
 .rank-mmr {
-  font-size: 9px;
+  font-size: 8px;
   color: var(--text-muted);
 }
 
@@ -276,25 +264,24 @@ html, body {
   color: #e67e22;
 }
 
-/* Нижние баннеры слева (STARTER PASS и OSIRIS EVENT) */
+/* Нижние баннеры слева */
 .bottom-banners {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 5px;
-  height: 44px;
+  height: 36px;
   flex-shrink: 0;
 }
 
 .mini-banner {
   position: relative;
   border-radius: 4px;
-  padding: 4px 6px;
+  padding: 3px 6px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   cursor: pointer;
-  overflow: hidden;
 }
 
 .mini-banner.starter {
@@ -306,19 +293,19 @@ html, body {
 }
 
 .mini-banner-title {
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 700;
-  line-height: 1.05;
+  line-height: 1;
   text-transform: uppercase;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
 }
 
 .dot-notification {
   position: absolute;
-  top: 4px;
+  top: 3px;
   right: 4px;
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   background: #f39c12;
   border-radius: 50%;
 }
@@ -328,7 +315,7 @@ html, body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 4px;
+  gap: 3px;
   height: 100%;
   min-height: 0;
 }
@@ -342,10 +329,10 @@ html, body {
 .currency-pill {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   background: rgba(12, 18, 24, 0.85);
   border: 1px solid rgba(245, 176, 65, 0.35);
-  padding: 2px 5px 2px 8px;
+  padding: 2px 4px 2px 8px;
   border-radius: 4px;
   font-size: 11px;
   font-weight: 700;
@@ -371,12 +358,11 @@ html, body {
   text-decoration: none;
 }
 
-/* Центральный блок ивентов */
 .events-grid {
   flex: 1;
   display: grid;
-  grid-template-columns: 35% 1fr;
-  gap: 8px;
+  grid-template-columns: 34% 1fr;
+  gap: 6px;
   min-height: 0;
 }
 
@@ -388,7 +374,7 @@ html, body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 6px 8px;
+  padding: 5px 8px;
   cursor: pointer;
 }
 
@@ -405,7 +391,7 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 42px;
+  font-size: 36px;
   opacity: 0.85;
   pointer-events: none;
 }
@@ -413,9 +399,9 @@ html, body {
 .event-footer-title {
   position: relative;
   z-index: 2;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
   text-transform: uppercase;
   text-align: center;
 }
@@ -425,30 +411,28 @@ html, body {
 }
 
 .paranoia-logo {
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 900;
   letter-spacing: 2px;
   color: #b03a2e;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
   line-height: 1;
 }
 
 .paranoia-sub {
-  font-size: 7px;
+  font-size: 6.5px;
   letter-spacing: 2px;
   color: #a93226;
-  margin-top: 1px;
 }
 
 .pass-status-row {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-top: 3px;
+  margin-top: 2px;
 }
 
 .free-pass-label {
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 800;
   line-height: 1;
   color: #e5e8e8;
@@ -459,17 +443,17 @@ html, body {
   border: 1px solid #85929e;
   padding: 1px 6px;
   font-weight: 800;
-  font-size: 10px;
+  font-size: 9px;
   clip-path: polygon(50% 0%, 100% 30%, 100% 100%, 0% 100%, 0% 30%);
 }
 
 .pass-stars {
-  font-size: 10px;
+  font-size: 9px;
   color: #d5dbdb;
 }
 
 .rewards-label {
-  font-size: 9px;
+  font-size: 8px;
   color: var(--text-muted);
   text-align: center;
 }
@@ -491,7 +475,7 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  height: 44px;
+  height: 36px;
   position: relative;
 }
 
@@ -504,32 +488,29 @@ html, body {
 }
 
 .reward-lvl {
-  font-size: 8px;
+  font-size: 7px;
   color: var(--text-muted);
 }
 
 .reward-icon {
-  font-size: 15px;
+  font-size: 13px;
 }
 
 .lock-tag {
   position: absolute;
   top: 1px;
   right: 2px;
-  font-size: 7px;
+  font-size: 6px;
   opacity: 0.7;
 }
 
-/* Нижний текст дисклеймера */
 .disclaimer-text {
-  font-size: 8px;
+  font-size: 7.5px;
   color: #95a5a6;
   text-align: center;
-  line-height: 1.15;
-  padding: 0 4px;
+  line-height: 1.1;
 }
 
-/* Заглушка для других вкладок */
 .placeholder-screen {
   grid-column: 1 / -1;
   display: flex;
@@ -554,16 +535,15 @@ html, body {
   cursor: pointer;
 }
 
-/* Уведомление */
 .toast {
   position: fixed;
-  bottom: 10px;
+  bottom: 8px;
   left: 50%;
   transform: translateX(-50%) translateY(60px);
   background: rgba(15, 22, 29, 0.95);
   border: 1px solid var(--accent-orange);
   color: #fff;
-  padding: 5px 12px;
+  padding: 4px 12px;
   border-radius: 4px;
   font-size: 11px;
   opacity: 0;
