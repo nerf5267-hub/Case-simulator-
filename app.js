@@ -1,4 +1,4 @@
-// Case Simulator v6 — Кейсы, Рулетка за 1 спин, Инвентарь + переход в ../Dontsber/
+// Case Simulator v8 — Кейсы, Рулетка за 1 спин, Инвентарь + возврат в ../Dontsber/
 const BLUEPAY_SYNC_KEY = 'bluepay_game_sync_v1';
 const BLUEPAY_URL = '../Dontsber/';
 const GAME_SAVE_KEY = 'case_sim_profile_v1';
