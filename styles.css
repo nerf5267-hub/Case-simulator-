@@ -61,22 +61,22 @@ html, body {
 
 /* Левая панель навигации */
 .sidebar {
-  width: 52px;
+  width: 46px;
   height: 100%;
   background: linear-gradient(180deg, #1b252e 0%, #121920 100%);
   border-right: 1px solid var(--panel-border);
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 4px 0;
+  padding: 3px 0;
   gap: 2px;
   flex-shrink: 0;
 }
 
 .nav-btn {
   position: relative;
-  width: 44px;
-  height: 36px;
+  width: 40px;
+  height: 30px;
   background: transparent;
   border: none;
   border-left: 3px solid transparent;
@@ -85,12 +85,11 @@ html, body {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: 0.15s;
 }
 
 .nav-btn svg {
-  width: 19px;
-  height: 19px;
+  width: 16px;
+  height: 16px;
   fill: currentColor;
 }
 
@@ -100,19 +99,15 @@ html, body {
   color: #ffffff;
 }
 
-.nav-btn:active {
-  transform: scale(0.94);
-}
-
 .badge-top {
   position: absolute;
-  top: 1px;
+  top: 0;
   right: 1px;
   background: #d4ac0d;
   color: #111;
-  font-size: 8px;
+  font-size: 7px;
   font-weight: 800;
-  padding: 1px 3px;
+  padding: 0 3px;
   border-radius: 2px;
 }
 
@@ -129,10 +124,10 @@ html, body {
 .main-area {
   flex: 1;
   height: 100%;
-  padding: 6px 12px;
+  padding: 5px 10px;
   display: grid;
-  grid-template-columns: 36% 1fr;
-  gap: 10px;
+  grid-template-columns: 35% 1fr;
+  gap: 8px;
   overflow: hidden;
 }
 
@@ -149,17 +144,16 @@ html, body {
 .profile-header {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .avatar-frame {
-  position: relative;
-  width: 58px;
-  height: 58px;
-  border-radius: 6px;
-  padding: 3px;
+  width: 46px;
+  height: 46px;
+  border-radius: 5px;
+  padding: 2px;
   background: linear-gradient(135deg, #7f8c8d, #bdc3c7, #566573);
-  box-shadow: 0 0 10px rgba(241, 196, 15, 0.35), inset 0 0 5px #000;
+  box-shadow: 0 0 8px rgba(241, 196, 15, 0.3);
   flex-shrink: 0;
   overflow: hidden;
 }
@@ -168,7 +162,7 @@ html, body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 4px;
+  border-radius: 3px;
   background: #1a242d;
   display: block;
 }
@@ -177,16 +171,15 @@ html, body {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 2px;
 }
 
 .player-id {
-  font-size: 11px;
+  font-size: 10px;
   color: #9cb0bf;
 }
 
 .player-name {
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
   color: #ffffff;
 }
@@ -195,9 +188,9 @@ html, body {
 .level-bar-box {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   background: rgba(12, 18, 24, 0.55);
-  padding: 4px 8px;
+  padding: 3px 6px;
   border-radius: 4px;
   border: 1px solid var(--panel-border);
 }
@@ -207,8 +200,8 @@ html, body {
   border: 1px solid #d49b6a;
   color: #fff;
   font-weight: 700;
-  font-size: 11px;
-  padding: 2px 7px;
+  font-size: 10px;
+  padding: 1px 6px;
   clip-path: polygon(0 0, 100% 0, 100% 75%, 50% 100%, 0 75%);
 }
 
@@ -219,9 +212,9 @@ html, body {
 .xp-top {
   display: flex;
   justify-content: space-between;
-  font-size: 10px;
+  font-size: 9px;
   color: var(--text-muted);
-  margin-bottom: 3px;
+  margin-bottom: 2px;
 }
 
 .xp-track {
@@ -246,20 +239,20 @@ html, body {
   background: rgba(14, 21, 28, 0.65);
   border: 1px solid var(--panel-border);
   border-radius: 4px;
-  padding: 4px 10px;
-  height: 40px;
+  padding: 3px 8px;
+  height: 32px;
 }
 
 .rank-emblem {
-  width: 34px;
-  height: 30px;
+  width: 26px;
+  height: 24px;
   background: linear-gradient(180deg, #5d6d7e, #2c3e50);
   clip-path: polygon(0 0, 100% 0, 100% 72%, 50% 100%, 0 72%);
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 800;
-  font-size: 13px;
+  font-size: 11px;
   color: #d5dbdb;
   border-top: 2px solid #aeb6bf;
 }
@@ -269,14 +262,13 @@ html, body {
 }
 
 .rank-title {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.4px;
   color: #dce4eb;
 }
 
 .rank-mmr {
-  font-size: 10px;
+  font-size: 9px;
   color: var(--text-muted);
 }
 
@@ -284,29 +276,25 @@ html, body {
   color: #e67e22;
 }
 
-/* Нижние баннеры слева */
+/* Нижние баннеры слева (STARTER PASS и OSIRIS EVENT) */
 .bottom-banners {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  height: 52px;
+  gap: 5px;
+  height: 44px;
+  flex-shrink: 0;
 }
 
 .mini-banner {
   position: relative;
   border-radius: 4px;
-  padding: 6px 8px;
+  padding: 4px 6px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   border: 1px solid rgba(255, 255, 255, 0.14);
   cursor: pointer;
   overflow: hidden;
-  transition: transform 0.12s;
-}
-
-.mini-banner:active {
-  transform: scale(0.97);
 }
 
 .mini-banner.starter {
@@ -318,19 +306,19 @@ html, body {
 }
 
 .mini-banner-title {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.05;
   text-transform: uppercase;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
 }
 
 .dot-notification {
   position: absolute;
-  top: 5px;
-  right: 5px;
-  width: 7px;
-  height: 7px;
+  top: 4px;
+  right: 4px;
+  width: 6px;
+  height: 6px;
   background: #f39c12;
   border-radius: 50%;
 }
@@ -340,7 +328,7 @@ html, body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 6px;
+  gap: 4px;
   height: 100%;
   min-height: 0;
 }
@@ -349,18 +337,17 @@ html, body {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: 8px;
 }
 
 .currency-pill {
   display: flex;
   align-items: center;
   gap: 6px;
-  background: rgba(12, 18, 24, 0.8);
+  background: rgba(12, 18, 24, 0.85);
   border: 1px solid rgba(245, 176, 65, 0.35);
-  padding: 3px 6px 3px 10px;
+  padding: 2px 5px 2px 8px;
   border-radius: 4px;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -373,9 +360,9 @@ html, body {
   color: #fff;
   border: none;
   border-radius: 3px;
-  width: 20px;
-  height: 20px;
-  font-size: 15px;
+  width: 18px;
+  height: 18px;
+  font-size: 14px;
   font-weight: 800;
   display: flex;
   align-items: center;
@@ -388,7 +375,7 @@ html, body {
 .events-grid {
   flex: 1;
   display: grid;
-  grid-template-columns: 36% 1fr;
+  grid-template-columns: 35% 1fr;
   gap: 8px;
   min-height: 0;
 }
@@ -401,13 +388,8 @@ html, body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 8px 10px;
+  padding: 6px 8px;
   cursor: pointer;
-  transition: transform 0.15s, border-color 0.15s;
-}
-
-.event-card:active {
-  transform: scale(0.99);
 }
 
 .spin-card {
@@ -423,7 +405,7 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 52px;
+  font-size: 42px;
   opacity: 0.85;
   pointer-events: none;
 }
@@ -431,9 +413,9 @@ html, body {
 .event-footer-title {
   position: relative;
   z-index: 2;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.8px;
+  letter-spacing: 0.6px;
   text-transform: uppercase;
   text-align: center;
 }
@@ -443,61 +425,60 @@ html, body {
 }
 
 .paranoia-logo {
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 900;
-  letter-spacing: 2.5px;
+  letter-spacing: 2px;
   color: #b03a2e;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
   line-height: 1;
 }
 
 .paranoia-sub {
-  font-size: 8px;
-  letter-spacing: 2.5px;
+  font-size: 7px;
+  letter-spacing: 2px;
   color: #a93226;
-  margin-top: 2px;
+  margin-top: 1px;
 }
 
 .pass-status-row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 4px;
+  gap: 6px;
+  margin-top: 3px;
 }
 
 .free-pass-label {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 800;
-  line-height: 1.05;
+  line-height: 1;
   color: #e5e8e8;
 }
 
 .pass-lvl-badge {
   background: #2c3e50;
   border: 1px solid #85929e;
-  padding: 2px 7px;
+  padding: 1px 6px;
   font-weight: 800;
-  font-size: 11px;
+  font-size: 10px;
   clip-path: polygon(50% 0%, 100% 30%, 100% 100%, 0% 100%, 0% 30%);
 }
 
 .pass-stars {
-  font-size: 11px;
+  font-size: 10px;
   color: #d5dbdb;
 }
 
 .rewards-label {
-  font-size: 10px;
+  font-size: 9px;
   color: var(--text-muted);
   text-align: center;
-  margin-top: 2px;
 }
 
 .rewards-row {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 5px;
-  margin-top: 3px;
+  gap: 4px;
+  margin-top: 2px;
 }
 
 .reward-slot {
@@ -505,12 +486,12 @@ html, body {
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-top: 2px solid #85929e;
   border-radius: 3px;
-  padding: 3px;
+  padding: 2px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  height: 54px;
+  height: 44px;
   position: relative;
 }
 
@@ -520,32 +501,31 @@ html, body {
 
 .reward-slot.unlocked {
   border-color: #2ecc71;
-  box-shadow: inset 0 0 8px rgba(46, 204, 113, 0.25);
 }
 
 .reward-lvl {
-  font-size: 9px;
+  font-size: 8px;
   color: var(--text-muted);
 }
 
 .reward-icon {
-  font-size: 18px;
+  font-size: 15px;
 }
 
 .lock-tag {
   position: absolute;
-  top: 2px;
+  top: 1px;
   right: 2px;
-  font-size: 8px;
+  font-size: 7px;
   opacity: 0.7;
 }
 
 /* Нижний текст дисклеймера */
 .disclaimer-text {
-  font-size: 9px;
+  font-size: 8px;
   color: #95a5a6;
   text-align: center;
-  line-height: 1.2;
+  line-height: 1.15;
   padding: 0 4px;
 }
 
@@ -556,11 +536,11 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 10px;
   background: rgba(14, 21, 28, 0.75);
   border: 1px solid var(--panel-border);
   border-radius: 6px;
-  padding: 20px;
+  padding: 16px;
   text-align: center;
 }
 
@@ -568,7 +548,7 @@ html, body {
   background: var(--accent-orange);
   color: #fff;
   border: none;
-  padding: 8px 18px;
+  padding: 6px 16px;
   border-radius: 4px;
   font-weight: 700;
   cursor: pointer;
@@ -577,15 +557,15 @@ html, body {
 /* Уведомление */
 .toast {
   position: fixed;
-  bottom: 12px;
+  bottom: 10px;
   left: 50%;
   transform: translateX(-50%) translateY(60px);
   background: rgba(15, 22, 29, 0.95);
   border: 1px solid var(--accent-orange);
   color: #fff;
-  padding: 6px 14px;
+  padding: 5px 12px;
   border-radius: 4px;
-  font-size: 12px;
+  font-size: 11px;
   opacity: 0;
   transition: 0.2s;
   z-index: 1000;
