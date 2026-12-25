@@ -1,4 +1,4 @@
-// Case Simulator v10 — Игровое поле Спина (18 клеток с перескакиванием подсветки) + Инвентарь + BluePay
+// Case Simulator v11 — Paranoia Spin + Paranoia Pass (45 уровней) + Инвентарь + BluePay
 const BLUEPAY_SYNC_KEY = 'bluepay_game_sync_v1';
 const BLUEPAY_URL = '../Dontsber/';
 const GAME_SAVE_KEY = 'case_sim_profile_v1';
@@ -33,6 +33,53 @@ const SPIN_BOARD_TILES = [
   { num: 18, name: 'Agent | Red Mask', icon: '🥷', rarity: 'arcane', price: 4600 },
 ];
 
+// Генерация 45 уровней PARANOIA PASS (Free + Gold дорожки)
+const PARANOIA_PASS_LEVELS = (() => {
+  const freePool = [
+    { type: 'gold', amount: 50, name: '50 Gold', icon: '🪙', rarity: 'common' },
+    { type: 'item', name: 'Graffiti | Toxic Bat', icon: '🦇', rarity: 'uncommon', price: 95 },
+    { type: 'spins', amount: 1, name: '1 Спин Рулетки', icon: '🎲', rarity: 'rare' },
+    { type: 'item', name: 'Furious Box', icon: '🧰', rarity: 'uncommon', price: 90 },
+    { type: 'gold', amount: 120, name: '120 Gold', icon: '🪙', rarity: 'rare' },
+    { type: 'item', name: 'Sticker | Shadow Fang', icon: '🐺', rarity: 'rare', price: 210 },
+    { type: 'spins', amount: 2, name: '2 Спина Рулетки', icon: '🎲', rarity: 'epic' },
+    { type: 'item', name: '9 Years Blue Box', icon: '🟦', rarity: 'rare', price: 220 },
+    { type: 'gold', amount: 250, name: '250 Gold', icon: '🪙', rarity: 'epic' },
+  ];
+
+  const goldPool = [
+    { type: 'item', name: 'USP | Paranoia Haze', icon: '🔫', rarity: 'rare', price: 320 },
+    { type: 'gold', amount: 300, name: '300 Gold', icon: '🪙', rarity: 'epic' },
+    { type: 'item', name: 'Charm | Pumpkin Jack', icon: '🎃', rarity: 'epic', price: 490 },
+    { type: 'spins', amount: 3, name: '3 Спина Рулетки', icon: '🎲', rarity: 'epic' },
+    { type: 'item', name: '9 Years Gold Box', icon: '🟧', rarity: 'legendary', price: 850 },
+    { type: 'item', name: 'AKR | Necromancer', icon: '🔥', rarity: 'legendary', price: 1450 },
+    { type: 'gold', amount: 650, name: '650 Gold', icon: '🪙', rarity: 'legendary' },
+    { type: 'item', name: 'AWM | Blood Moon', icon: '🎯', rarity: 'arcane', price: 3400 },
+    { type: 'spins', amount: 5, name: '5 Спинов Рулетки', icon: '🎲', rarity: 'legendary' },
+  ];
+
+  const list = [];
+  for (let lvl = 1; lvl <= 45; lvl++) {
+    let freeReward = { ...freePool[(lvl - 1) % freePool.length] };
+    let goldReward = { ...goldPool[(lvl - 1) % goldPool.length] };
+
+    // Особые финальные награды на круглых уровнях
+    if (lvl === 15) {
+      goldReward = { type: 'item', name: 'M4A1 | Nightmare', icon: '⚡', rarity: 'legendary', price: 1900 };
+    } else if (lvl === 30) {
+      freeReward = { type: 'item', name: 'Origin Case', icon: '💼', rarity: 'epic', price: 350 };
+      goldReward = { type: 'item', name: 'Gloves | Haunted', icon: '🧤', rarity: 'arcane', price: 5200 };
+    } else if (lvl === 45) {
+      freeReward = { type: 'spins', amount: 5, name: '5 Спинов Рулетки', icon: '🎲', rarity: 'legendary' };
+      goldReward = { type: 'item', name: 'Karambit | Paranoia', icon: '🗡️', rarity: 'arcane', price: 9500 };
+    }
+
+    list.push({ level: lvl, free: freeReward, gold: goldReward });
+  }
+  return list;
+})();
+
 function loadGameData() {
   let profile = {
     id: '127719040',
@@ -43,6 +90,7 @@ function loadGameData() {
     gold: 0,
     spins: 0,
     battlePassLevel: 0,
+    claimedPassRewards: [],
     boardPos: 0,
     inventory: [],
   };
@@ -51,6 +99,9 @@ function loadGameData() {
     const saved = localStorage.getItem(GAME_SAVE_KEY);
     if (saved) {
       profile = { ...profile, ...JSON.parse(saved) };
+    }
+    if (!Array.isArray(profile.claimedPassRewards)) {
+      profile.claimedPassRewards = [];
     }
 
     const bankSync = localStorage.getItem(BLUEPAY_SYNC_KEY);
@@ -138,10 +189,22 @@ function playStepBeep(pitch = 480) {
   } catch (e) {}
 }
 
+// Подсчёт доступных для сбора наград в Paranoia Pass
+function getUnclaimedPassCount() {
+  const bpLvl = Math.min(45, gameState.battlePassLevel || 0);
+  let count = 0;
+  for (let lvl = 1; lvl <= bpLvl; lvl++) {
+    if (!gameState.claimedPassRewards.includes(`free_${lvl}`)) count++;
+    if (!gameState.claimedPassRewards.includes(`gold_${lvl}`)) count++;
+  }
+  return count;
+}
+
 // ---------- Главное Лобби ----------
 function renderLobby() {
   const bpLvl = gameState.battlePassLevel || 0;
   const spinsCount = gameState.spins || 0;
+  const unclaimedCount = getUnclaimedPassCount();
 
   return `
     <section class="left-col">
@@ -226,38 +289,39 @@ function renderLobby() {
         </div>
 
         <div class="event-card pass-card" id="btn-paranoia-pass">
+          ${unclaimedCount > 0 ? `<div class="spin-badge-count" style="background:#27ae60">Наград: ${unclaimedCount}</div>` : ''}
           <div>
             <div class="paranoia-logo">PARANOIA</div>
             <div class="paranoia-sub">HALLOWEEN 2026</div>
             <div class="pass-status-row">
               <div class="free-pass-label">${bpLvl > 0 ? 'GOLD<br>PASS' : 'FREE<br>PASS'}</div>
               <div class="pass-lvl-badge">${bpLvl}</div>
-              <div class="pass-stars">★ 0 | 10</div>
+              <div class="pass-stars">★ ${Math.min(45, bpLvl)} | 45</div>
             </div>
           </div>
 
           <div>
-            <div class="rewards-label">Следующая награда:</div>
+            <div class="rewards-label">Награды пропуска (нажми чтобы открыть):</div>
             <div class="rewards-row">
               <div class="reward-slot ${bpLvl >= 1 ? 'unlocked' : ''}">
                 ${bpLvl < 1 ? '<span class="lock-tag">🔒</span>' : ''}
                 <div class="reward-lvl">1 ур.</div>
-                <div class="reward-icon">🪙</div>
-              </div>
-              <div class="reward-slot ${bpLvl >= 2 ? 'unlocked' : ''}">
-                ${bpLvl < 2 ? '<span class="lock-tag">🔒</span>' : ''}
-                <div class="reward-lvl">2 ур.</div>
                 <div class="reward-icon">🔫</div>
               </div>
-              <div class="reward-slot gold-tier ${bpLvl >= 3 ? 'unlocked' : ''}">
-                ${bpLvl < 3 ? '<span class="lock-tag">🔒</span>' : ''}
-                <div class="reward-lvl">3 ур.</div>
-                <div class="reward-icon">🎭</div>
+              <div class="reward-slot ${bpLvl >= 15 ? 'unlocked' : ''}">
+                ${bpLvl < 15 ? '<span class="lock-tag">🔒</span>' : ''}
+                <div class="reward-lvl">15 ур.</div>
+                <div class="reward-icon">⚡</div>
               </div>
-              <div class="reward-slot gold-tier ${bpLvl >= 5 ? 'unlocked' : ''}">
-                ${bpLvl < 5 ? '<span class="lock-tag">🔒</span>' : ''}
-                <div class="reward-lvl">5 ур.</div>
-                <div class="reward-icon">📦</div>
+              <div class="reward-slot gold-tier ${bpLvl >= 30 ? 'unlocked' : ''}">
+                ${bpLvl < 30 ? '<span class="lock-tag">🔒</span>' : ''}
+                <div class="reward-lvl">30 ур.</div>
+                <div class="reward-icon">🧤</div>
+              </div>
+              <div class="reward-slot gold-tier ${bpLvl >= 45 ? 'unlocked' : ''}">
+                ${bpLvl < 45 ? '<span class="lock-tag">🔒</span>' : ''}
+                <div class="reward-lvl">45 ур.</div>
+                <div class="reward-icon">🗡️</div>
               </div>
             </div>
             <div class="event-footer-title" style="margin-top:3px">PARANOIA PASS</div>
@@ -269,6 +333,129 @@ function renderLobby() {
         Пожалуйста, обратите внимание: Это приложение — симулятор, который имитирует процесс открытия кейсов и другие игровые механики. Приложение предназначено исключительно только для развлечения!
       </div>
     </section>
+  `;
+}
+
+// ---------- Экран PARANOIA PASS (1–45 уровни) ----------
+function applySinglePassReward(tier, lvl) {
+  const key = `${tier}_${lvl}`;
+  if (gameState.claimedPassRewards.includes(key)) return null;
+
+  const bpLvl = Math.min(45, gameState.battlePassLevel || 0);
+  if (lvl > bpLvl) return null;
+
+  const levelObj = PARANOIA_PASS_LEVELS.find((x) => x.level === lvl);
+  if (!levelObj) return null;
+
+  const reward = tier === 'free' ? levelObj.free : levelObj.gold;
+  gameState.claimedPassRewards.push(key);
+
+  if (reward.type === 'gold') {
+    gameState.gold += reward.amount;
+  } else if (reward.type === 'spins') {
+    gameState.spins = (gameState.spins || 0) + reward.amount;
+  } else if (reward.type === 'item') {
+    gameState.inventory.unshift({
+      uid: Date.now() + Math.random(),
+      name: reward.name,
+      icon: reward.icon,
+      rarity: reward.rarity,
+      price: reward.price,
+    });
+  }
+
+  return reward;
+}
+
+function renderParanoiaPass() {
+  const bpLvl = Math.min(45, gameState.battlePassLevel || 0);
+  const unclaimedCount = getUnclaimedPassCount();
+
+  return `
+    <div class="bp-screen">
+      <div class="board-topbar">
+        <div class="bp-header-info">
+          <div class="paranoia-logo" style="font-size:14px">PARANOIA PASS</div>
+          <div class="bp-lvl-box">
+            <span>Уровень: <b style="color:#f5b041">${bpLvl} / 45</b></span>
+          </div>
+          <a class="bp-buy-lvl-btn" href="${BLUEPAY_URL}">+ КУПИТЬ УРОВНИ В BLUEPAY</a>
+          ${unclaimedCount > 0 ? `<button class="bp-claim-all-btn" id="bp-claim-all">ЗАБРАТЬ ВСЁ (${unclaimedCount})</button>` : ''}
+        </div>
+
+        <div class="board-top-right">
+          <div class="currency-pill">
+            <span>🎲 ${gameState.spins || 0}</span>
+          </div>
+          <div class="currency-pill">
+            <span class="gold-icon">🪙</span>
+            <span>${formatNum(gameState.gold)} G</span>
+          </div>
+          <button class="board-close-btn" id="bp-close" title="Закрыть">✕</button>
+        </div>
+      </div>
+
+      <div class="bp-track-wrapper">
+        <div class="bp-row-labels">
+          <div class="bp-tier-tag free">FREE<br>PASS</div>
+          <div class="bp-tier-tag gold">GOLD<br>PASS</div>
+        </div>
+
+        <div class="bp-scroll-area" id="bp-scroll">
+          ${PARANOIA_PASS_LEVELS.map((item) => {
+            const unlocked = bpLvl >= item.level;
+
+            const freeKey = `free_${item.level}`;
+            const freeClaimed = gameState.claimedPassRewards.includes(freeKey);
+            const freeColor = RARITY_COLORS[item.free.rarity] || '#8a9ba8';
+
+            const goldKey = `gold_${item.level}`;
+            const goldClaimed = gameState.claimedPassRewards.includes(goldKey);
+            const goldColor = RARITY_COLORS[item.gold.rarity] || '#f1c40f';
+
+            return `
+              <div class="bp-col ${unlocked ? 'reached' : ''}" data-bp-col="${item.level}">
+                <div class="bp-col-lvl">${item.level} УР.</div>
+
+                <!-- FREE REWARD -->
+                <div class="bp-reward-card ${!unlocked ? 'locked' : freeClaimed ? 'claimed' : 'claimable'}"
+                     style="border-top-color:${freeColor}">
+                  <div class="bp-reward-icon">${item.free.icon}</div>
+                  <div class="bp-reward-name">${item.free.name}</div>
+                  ${
+                    freeClaimed
+                      ? `<div class="bp-status-badge done">ПОЛУЧЕНО</div>`
+                      : unlocked
+                        ? `<button class="bp-claim-btn" data-claim-tier="free" data-claim-lvl="${item.level}">ЗАБРАТЬ</button>`
+                        : `<div class="bp-status-badge">🔒 ${item.level} ур.</div>`
+                  }
+                </div>
+
+                <!-- GOLD REWARD -->
+                <div class="bp-reward-card ${!unlocked ? 'locked' : goldClaimed ? 'claimed' : 'claimable'}"
+                     style="border-top-color:${goldColor}">
+                  <div class="bp-reward-icon">${item.gold.icon}</div>
+                  <div class="bp-reward-name">${item.gold.name}</div>
+                  ${
+                    goldClaimed
+                      ? `<div class="bp-status-badge done">ПОЛУЧЕНО</div>`
+                      : unlocked
+                        ? `<button class="bp-claim-btn" data-claim-tier="gold" data-claim-lvl="${item.level}">ЗАБРАТЬ</button>`
+                        : `<div class="bp-status-badge">🔒 ${item.level} ур.</div>`
+                  }
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="board-bottom" style="height:20px">
+        <div class="board-disclaimer">
+          Покупай уровни Battle Pass (1, 5, 15 или 45 ур.) в банке BluePay — они автоматически откроются здесь!
+        </div>
+      </div>
+    </div>
   `;
 }
 
@@ -479,7 +666,7 @@ function renderInventory() {
 
       ${gameState.inventory.length === 0
         ? `<div class="placeholder-screen" style="flex:1">
-             <p style="color:#8a9ba8;font-size:13px">Инвентарь пуст. Брось кубик в PARANOIA SPIN!</p>
+             <p style="color:#8a9ba8;font-size:13px">Инвентарь пуст. Брось кубик в PARANOIA SPIN или забери награды из PARANOIA PASS!</p>
              <button class="btn-back-lobby" id="go-spin-btn">Открыть PARANOIA SPIN</button>
            </div>`
         : `<div class="inv-grid">
@@ -524,9 +711,60 @@ function render() {
       currentTab = 'paranoia_spin';
       render();
     };
-    document.getElementById('btn-paranoia-pass').onclick = () => showToast(`Уровень Battle Pass: ${gameState.battlePassLevel}`);
+    document.getElementById('btn-paranoia-pass').onclick = () => {
+      currentTab = 'paranoia_pass';
+      render();
+    };
     document.getElementById('btn-starter-pass').onclick = () => showToast('Раздел Starter Pass скоро добавим');
     document.getElementById('btn-osiris-event').onclick = () => showToast('Раздел Osiris Event скоро добавим');
+    return;
+  }
+
+  if (currentTab === 'paranoia_pass') {
+    const prevScroll = document.getElementById('bp-scroll')?.scrollLeft || 0;
+    $main.innerHTML = renderParanoiaPass();
+
+    const scrollEl = document.getElementById('bp-scroll');
+    if (scrollEl && prevScroll > 0) {
+      scrollEl.scrollLeft = prevScroll;
+    }
+
+    document.getElementById('bp-close').onclick = () => {
+      currentTab = 'home';
+      render();
+    };
+
+    const claimAllBtn = document.getElementById('bp-claim-all');
+    if (claimAllBtn) {
+      claimAllBtn.onclick = () => {
+        const bpLvl = Math.min(45, gameState.battlePassLevel || 0);
+        let claimedTotal = 0;
+        for (let lvl = 1; lvl <= bpLvl; lvl++) {
+          if (applySinglePassReward('free', lvl)) claimedTotal++;
+          if (applySinglePassReward('gold', lvl)) claimedTotal++;
+        }
+        if (claimedTotal > 0) {
+          saveGameData();
+          playStepBeep(760);
+          showToast(`Получено наград: ${claimedTotal}!`);
+          render();
+        }
+      };
+    }
+
+    document.querySelectorAll('[data-claim-lvl]').forEach((btn) => {
+      btn.onclick = () => {
+        const tier = btn.dataset.claimTier;
+        const lvl = Number(btn.dataset.claimLvl);
+        const reward = applySinglePassReward(tier, lvl);
+        if (reward) {
+          saveGameData();
+          playStepBeep(680);
+          showToast(`Получено: ${reward.name}`);
+          render();
+        }
+      };
+    });
     return;
   }
 
