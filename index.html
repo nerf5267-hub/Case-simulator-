@@ -3,50 +3,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Case Simulator — Standoff 2 Style</title>
-  <link rel="stylesheet" href="styles.css?v=13">
-  <link rel="stylesheet" href="cases-inspect.css?v=13">
+  <title>Case Simulator</title>
+  <link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Левая боковая панель навигации -->
+  <div class="app">
     <aside class="sidebar">
-      <div class="sidebar-top">
-        <button class="nav-btn active" data-tab="home" title="Главная">
-          <span>▶</span>
-        </button>
-
-        <button class="nav-btn" data-tab="inventory" title="Инвентарь" style="position:relative;">
-          <span>🔫</span>
-          <span class="inv-badge" id="inv-count">0</span>
-        </button>
-
-        <button class="nav-btn" data-tab="spin" title="Paranoia Spin">
-          <span>🎲</span>
-        </button>
-
-        <button class="nav-btn" data-tab="shop" title="Магазин кейсов и боксов">
-          <span>🛒</span>
-        </button>
-      </div>
-
-      <div class="sidebar-bottom">
-        <button class="nav-btn" data-tab="pass" title="Paranoia Pass">
-          <span>◎</span>
-        </button>
-        <a class="nav-btn" href="../Dontsber/" title="BluePay Банк" style="text-decoration:none;">
-          <span>⚙</span>
-        </a>
-      </div>
+      <button class="nav-btn active" data-tab="home" title="Главная">▶</button>
+      <button class="nav-btn" data-tab="inventory" title="Инвентарь">
+        🔫<span class="badge" id="inv-count">0</span>
+      </button>
+      <button class="nav-btn" data-tab="spin" title="Paranoia Spin">🎲</button>
+      <button class="nav-btn" data-tab="shop" title="Магазин кейсов">🛒</button>
+      <div class="sidebar-spacer"></div>
+      <button class="nav-btn" data-tab="pass" title="Paranoia Pass">◎</button>
+      <a class="nav-btn" href="../Dontsber/" title="BluePay">⚙</a>
     </aside>
 
-    <!-- Основная рабочая область -->
     <main class="main-area" id="main-area"></main>
   </div>
 
-  <!-- Всплывающие уведомления -->
   <div class="toast" id="toast"></div>
-
-  <script src="app.js?v=13"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>
